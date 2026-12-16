@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}{{ '编辑工记录' if record else '新增工记录' }} - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">{{ '编辑工记录' if record else '新增工记录' }}</h2>
+    <a href="{{ url_for('work_records') }}" class="btn btn-gray">返回列表</a>
+</div>
+
+<form method="post" class="form-card">
+    <div class="form-row">
+        <label class="form-label">工地名称 <span class="req">*</span></label>
+        <input type="text" name="site_name" value="{{ record.site_name if record else '' }}" required placeholder="如：天河工地" class="form-input">
+    </div>
+
+    <div class="form-row form-row-2">
+        <div>
+            <label class="form-label">老板姓名</label>
+            <input type="text" name="boss_name" value="{{ record.boss_name if record else '' }}" placeholder="如：张老板" class="form-input">
+        </div>
+        <div>
+            <label class="form-label">老板电话</label>
+            <input type="text" name="boss_phone" value="{{ record.boss_phone if record else '' }}" placeholder="如：138xxxx" class="form-input">
+        </div>
+    </div>
+
+    <div class="form-row form-row-2">
+        <div>
+            <label class="form-label">开始日期 <span class="req">*</span></label>
+            <input type="date" name="start_date" value="{{ record.start_date if record else '' }}" required class="form-input">
+        </div>
+        <div>
+            <label class="form-label">结束日期</label>
+            <input type="date" name="end_date" value="{{ record.end_date if record else '' }}" class="form-input">
+        </div>
+    </div>
+
+    <div class="form-row form-row-2">
+        <div>
+            <label class="form-label">工作天数</label>
+            <input type="number" name="work_days" value="{{ record.work_days if record else 0 }}" min="0" class="form-input">
+        </div>
+        <div>
+            <label class="form-label">结算方式</label>
+            <select name="pay_type" class="form-input">
+                <option value="daily" {% if record and record.pay_type == 'daily' %}selected{% endif %}>按天结算</option>
+                <option value="lump" {% if record and record.pay_type == 'lump' %}selected{% endif %}>按工程包</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="form-row form-row-2">
+        <div>
+            <label class="form-label">日薪（元/天）</label>
+            <input type="number" name="daily_rate" value="{{ record.daily_rate if record else 0 }}" min="0" step="0.01" class="form-input">
+        </div>
+        <div>
+            <label class="form-label">总金额（元）</label>
+            <input type="number" name="total_amount" value="{{ record.total_amount if record else 0 }}" min="0" step="0.01" class="form-input">
+        </div>
+    </div>
+
+    <div class="form-row">
+        <label class="form-label">工作内容</label>
+        <textarea name="work_content" rows="3" placeholder="如：贴瓷砖、水电安装" class="form-input">{{ record.work_content if record else '' }}</textarea>
+    </div>
+
+    <div class="form-row">
+        <label class="form-label">备注</label>
+        <textarea name="notes" rows="2" class="form-input">{{ record.notes if record else '' }}</textarea>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">保存</button>
+        <a href="{{ url_for('work_records') }}" class="btn btn-gray">取消</a>
+    </div>
+</form>
+
+{% endblock %}

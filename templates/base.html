@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}工地账本{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">工地账本</div>
+        <div class="nav-links">
+            <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">首页</a>
+            <a href="{{ url_for('work_records') }}" class="{% if request.endpoint == 'work_records' %}active{% endif %}">工记录</a>
+            <a href="{{ url_for('expenses') }}" class="{% if request.endpoint == 'expenses' %}active{% endif %}">费用</a>
+            <a href="{{ url_for('reports') }}" class="{% if request.endpoint == 'reports' %}active{% endif %}">报表</a>
+            <a href="{{ url_for('export_excel') }}" class="nav-export">导出Excel</a>
+            <a href="{{ url_for('manual_backup') }}" class="nav-backup">立即备份</a>
+            <a href="{{ url_for('backup_list') }}" class="nav-backup-list">备份列表</a>
+            <a href="{{ url_for('change_password') }}" class="nav-password">改密码</a>
+            <span class="nav-user">{{ session.get('username', '') }}</span>
+            <a href="{{ url_for('logout') }}" class="nav-logout">退出</a>
+        </div>
+    </nav>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

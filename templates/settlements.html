@@ -1,0 +1,106 @@
+﻿{% extends 'base.html' %}
+{% block title %}结算记录 - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">结算记录 - {{ record.site_name }}</h2>
+    <a href="{{ url_for('work_records') }}" class="btn btn-gray">返回列表</a>
+</div>
+
+<!-- 工记录摘要 -->
+<div class="summary-card">
+    <div class="summary-item">
+        <span class="summary-label">应收总额</span>
+        <span class="summary-value">¥{{ "%.2f"|format(record.total_amount) }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">已结算</span>
+        <span class="summary-value text-green">¥{{ "%.2f"|format(record.settled_amount) }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">还欠</span>
+        <span class="summary-value text-danger">¥{{ "%.2f"|format(record.total_amount - record.settled_amount) }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">状态</span>
+        <span>
+            {% if record.status == 'settled' %}
+                <span class="badge badge-green">已结清</span>
+            {% elif record.status == 'partial' %}
+                <span class="badge badge-orange">部分结算</span>
+            {% else %}
+                <span class="badge badge-red">未结算</span>
+            {% endif %}
+        </span>
+    </div>
+</div>
+
+<!-- 新增结算表单 -->
+<form method="post" action="{{ url_for('add_settlement', rid=record.id) }}" class="form-card">
+    <h3 class="form-title">记一笔结算</h3>
+    <div class="form-row form-row-3">
+        <div>
+            <label class="form-label">结算日期 <span class="req">*</span></label>
+            <input type="date" name="settle_date" required class="form-input">
+        </div>
+        <div>
+            <label class="form-label">结算金额 <span class="req">*</span></label>
+            <input type="number" name="settle_amount" min="0" step="0.01" required placeholder="0.00" class="form-input">
+        </div>
+        <div>
+            <label class="form-label">结算方式</label>
+            <select name="settle_method" class="form-input">
+                <option value="cash">现金</option>
+                <option value="transfer">银行转账</option>
+                <option value="wechat">微信</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-row">
+        <label class="form-label">备注</label>
+        <input type="text" name="note" placeholder="如：微信转账，附言xxx" class="form-input">
+    </div>
+    <button type="submit" class="btn btn-primary">添加结算</button>
+</form>
+
+<!-- 结算列表 -->
+<h3 class="form-title">已结算记录</h3>
+{% if settlements %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>日期</th>
+            <th>金额</th>
+            <th>方式</th>
+            <th>备注</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for s in settlements %}
+        <tr>
+            <td>{{ s.settle_date }}</td>
+            <td>¥{{ "%.2f"|format(s.settle_amount) }}</td>
+            <td>{{ {'cash':'现金','transfer':'转账','wechat':'微信'}.get(s.settle_method, s.settle_method) }}</td>
+            <td>{{ s.note or '-' }}</td>
+            <td>
+                <form method="post" action="{{ url_for('delete_settlement', sid=s.id) }}" style="display:inline" onsubmit="return confirm('确认删除这笔结算记录？')">
+                    <button type="submit" class="btn-sm btn-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="1"><strong>合计</strong></td>
+            <td><strong>¥{{ "%.2f"|format(settlements | sum(attribute='settle_amount')) }}</strong></td>
+            <td colspan="3"></td>
+        </tr>
+    </tfoot>
+</table>
+{% else %}
+<p class="empty-tip">还没有结算记录</p>
+{% endif %}
+
+{% endblock %}

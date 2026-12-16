@@ -1,0 +1,93 @@
+﻿{% extends 'base.html' %}
+{% block title %}费用记录 - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">费用记录</h2>
+</div>
+
+<!-- 费用汇总 -->
+<div class="summary-card">
+    <div class="summary-item">
+        <span class="summary-label">累计费用</span>
+        <span class="summary-value text-danger">¥{{ "%.2f"|format(expense_total) }}</span>
+    </div>
+</div>
+
+<!-- 新增费用 -->
+<form method="post" action="{{ url_for('add_expense') }}" class="form-card">
+    <h3 class="form-title">记一笔费用</h3>
+    <div class="form-row form-row-3">
+        <div>
+            <label class="form-label">日期 <span class="req">*</span></label>
+            <input type="date" name="expense_date" required class="form-input">
+        </div>
+        <div>
+            <label class="form-label">费用类型</label>
+            <select name="expense_type" class="form-input">
+                <option value="transport">交通</option>
+                <option value="meal">餐饮</option>
+                <option value="tool">工具</option>
+                <option value="other">其他</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label">金额 <span class="req">*</span></label>
+            <input type="number" name="amount" min="0" step="0.01" required placeholder="0.00" class="form-input">
+        </div>
+    </div>
+    <div class="form-row form-row-2">
+        <div>
+            <label class="form-label">关联工地</label>
+            <input type="text" name="related_site" placeholder="如：天河工地" class="form-input">
+        </div>
+        <div>
+            <label class="form-label">备注</label>
+            <input type="text" name="note" placeholder="如：坐车去工地" class="form-input">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">添加费用</button>
+</form>
+
+<!-- 费用列表 -->
+{% if records %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>日期</th>
+            <th>类型</th>
+            <th>金额</th>
+            <th>关联工地</th>
+            <th>备注</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in records %}
+        <tr>
+            <td>{{ r.expense_date }}</td>
+            <td>{{ {'transport':'交通','meal':'餐饮','tool':'工具','other':'其他'}.get(r.expense_type, r.expense_type) }}</td>
+            <td class="text-danger">¥{{ "%.2f"|format(r.amount) }}</td>
+            <td>{{ r.related_site or '-' }}</td>
+            <td>{{ r.note or '-' }}</td>
+            <td>
+                <form method="post" action="{{ url_for('delete_expense', eid=r.id) }}" style="display:inline" onsubmit="return confirm('确认删除这条费用记录？')">
+                    <button type="submit" class="btn-sm btn-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td colspan="2"><strong>合计</strong></td>
+            <td><strong>¥{{ "%.2f"|format(records | sum(attribute='amount')) }}</strong></td>
+            <td colspan="3"></td>
+        </tr>
+    </tfoot>
+</table>
+{% else %}
+<p class="empty-tip">暂无费用记录</p>
+{% endif %}
+
+{% endblock %}

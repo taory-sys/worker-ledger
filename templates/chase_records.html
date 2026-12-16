@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}催款记录 - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">催款记录 - {{ record.site_name }}</h2>
+    <a href="{{ url_for('work_records') }}" class="btn btn-gray">返回列表</a>
+</div>
+
+<!-- 工记录摘要 -->
+<div class="summary-card">
+    <div class="summary-item">
+        <span class="summary-label">老板</span>
+        <span class="summary-value">{{ record.boss_name or '-' }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">电话</span>
+        <span class="summary-value">{{ record.boss_phone or '-' }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">还欠</span>
+        <span class="summary-value text-danger">¥{{ "%.2f"|format(record.total_amount - record.settled_amount) }}</span>
+    </div>
+    <div class="summary-item">
+        <span class="summary-label">已催次数</span>
+        <span class="summary-value">{{ chases | length }} 次</span>
+    </div>
+</div>
+
+<!-- 新增催款表单 -->
+<form method="post" action="{{ url_for('add_chase', rid=record.id) }}" class="form-card">
+    <h3 class="form-title">记一次催款</h3>
+    <div class="form-row form-row-3">
+        <div>
+            <label class="form-label">催款日期 <span class="req">*</span></label>
+            <input type="date" name="chase_date" required class="form-input">
+        </div>
+        <div>
+            <label class="form-label">联系方式</label>
+            <select name="contact_method" class="form-input">
+                <option value="phone">打电话</option>
+                <option value="face">当面找</option>
+                <option value="wechat">发微信</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label">老板态度</label>
+            <select name="boss_attitude" class="form-input">
+                <option value="good">说好给</option>
+                <option value="neutral">说再等等</option>
+                <option value="bad">说没钱/不认账</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-row">
+        <label class="form-label">老板回复</label>
+        <input type="text" name="boss_response" placeholder="如：说月底一定给" class="form-input">
+    </div>
+    <div class="form-row">
+        <label class="form-label">结果</label>
+        <input type="text" name="result" placeholder="如：口头承诺给、推迟到下周" class="form-input">
+    </div>
+    <div class="form-row">
+        <label class="form-label">备注</label>
+        <textarea name="note" rows="2" class="form-input"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">记录催款</button>
+</form>
+
+<!-- 催款列表 -->
+<h3 class="form-title">催款历史</h3>
+{% if chases %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>日期</th>
+            <th>方式</th>
+            <th>老板回复</th>
+            <th>态度</th>
+            <th>结果</th>
+            <th>备注</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for c in chases %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ c.chase_date }}</td>
+            <td>{{ {'phone':'电话','face':'当面','wechat':'微信'}.get(c.contact_method, c.contact_method) }}</td>
+            <td>{{ c.boss_response or '-' }}</td>
+            <td>
+                {% if c.boss_attitude == 'good' %}
+                    <span class="badge badge-green">说好给</span>
+                {% elif c.boss_attitude == 'neutral' %}
+                    <span class="badge badge-orange">再等等</span>
+                {% else %}
+                    <span class="badge badge-red">不认账</span>
+                {% endif %}
+            </td>
+            <td>{{ c.result or '-' }}</td>
+            <td>{{ c.note or '-' }}</td>
+            <td>
+                <form method="post" action="{{ url_for('delete_chase', cid=c.id) }}" style="display:inline" onsubmit="return confirm('确认删除这条催款记录？')">
+                    <button type="submit" class="btn-sm btn-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-tip">还没有催款记录</p>
+{% endif %}
+
+{% endblock %}

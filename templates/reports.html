@@ -1,0 +1,145 @@
+﻿{% extends 'base.html' %}
+{% block title %}报表分析 - 工地账本{% endblock %}
+{% block content %}
+
+<h2 class="section-title">报表分析</h2>
+
+<!-- 按工地汇总 -->
+<h3 class="form-title">按工地汇总</h3>
+{% if sites %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>工地</th>
+            <th>工次数</th>
+            <th>总天数</th>
+            <th>应收</th>
+            <th>已结</th>
+            <th>还欠</th>
+            <th>已结清</th>
+            <th>部分结</th>
+            <th>未结</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for s in sites %}
+        <tr>
+            <td>{{ s.site_name }}</td>
+            <td>{{ s.work_count }}</td>
+            <td>{{ s.total_days }}</td>
+            <td>¥{{ "%.2f"|format(s.total_amount) }}</td>
+            <td class="text-green">¥{{ "%.2f"|format(s.settled_amount) }}</td>
+            <td class="text-danger">¥{{ "%.2f"|format(s.unsettled_amount) }}</td>
+            <td>{{ s.settled_count }}</td>
+            <td>{{ s.partial_count }}</td>
+            <td>{{ s.unsettled_count }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td><strong>合计</strong></td>
+            <td><strong>{{ sites | sum(attribute='work_count') }}</strong></td>
+            <td><strong>{{ sites | sum(attribute='total_days') }}</strong></td>
+            <td><strong>¥{{ "%.2f"|format(sites | sum(attribute='total_amount')) }}</strong></td>
+            <td><strong class="text-green">¥{{ "%.2f"|format(sites | sum(attribute='settled_amount')) }}</strong></td>
+            <td><strong class="text-danger">¥{{ "%.2f"|format(sites | sum(attribute='unsettled_amount')) }}</strong></td>
+            <td colspan="3"></td>
+        </tr>
+    </tfoot>
+</table>
+{% else %}
+<p class="empty-tip">暂无数据</p>
+{% endif %}
+
+<!-- 按月份汇总 -->
+<h3 class="form-title">按月份汇总</h3>
+{% if monthly %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>月份</th>
+            <th>工次数</th>
+            <th>总天数</th>
+            <th>应收</th>
+            <th>已结</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for m in monthly %}
+        <tr>
+            <td>{{ m.month }}</td>
+            <td>{{ m.work_count }}</td>
+            <td>{{ m.total_days }}</td>
+            <td>¥{{ "%.2f"|format(m.total_amount) }}</td>
+            <td class="text-green">¥{{ "%.2f"|format(m.settled_amount) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-tip">暂无数据</p>
+{% endif %}
+
+<!-- 催款汇总 -->
+<h3 class="form-title">催款汇总（未结算工地）</h3>
+{% if chase_summary %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>工地</th>
+            <th>老板</th>
+            <th>还欠</th>
+            <th>催款次数</th>
+            <th>最后催款日</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for c in chase_summary %}
+        <tr>
+            <td>{{ c.site_name }}</td>
+            <td>{{ c.boss_name or '-' }}</td>
+            <td class="text-danger">¥{{ "%.2f"|format(c.owed) }}</td>
+            <td>{{ c.chase_count }}</td>
+            <td>{{ c.last_chase_date or '未催过' }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-tip">所有工地都已结清，干得漂亮！</p>
+{% endif %}
+
+<!-- 费用按类型汇总 -->
+<h3 class="form-title">费用按类型汇总</h3>
+{% if expense_by_type %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>费用类型</th>
+            <th>笔数</th>
+            <th>合计</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for e in expense_by_type %}
+        <tr>
+            <td>{{ {'transport':'交通','meal':'餐饮','tool':'工具','other':'其他'}.get(e.expense_type, e.expense_type) }}</td>
+            <td>{{ e.count }}</td>
+            <td class="text-danger">¥{{ "%.2f"|format(e.total) }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr>
+            <td><strong>合计</strong></td>
+            <td><strong>{{ expense_by_type | sum(attribute='count') }}</strong></td>
+            <td><strong class="text-danger">¥{{ "%.2f"|format(expense_by_type | sum(attribute='total')) }}</strong></td>
+        </tr>
+    </tfoot>
+</table>
+{% else %}
+<p class="empty-tip">暂无费用记录</p>
+{% endif %}
+
+{% endblock %}

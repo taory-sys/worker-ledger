@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}备份结果 - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">备份结果</h2>
+</div>
+
+{% if success %}
+    <div class="backup-success">
+        <div class="backup-icon">✓</div>
+        <div class="backup-msg">备份成功！</div>
+        <div class="backup-detail">
+            <p><strong>文件名：</strong>{{ filepath.split('\\')[-1] }}</p>
+            <p><strong>保存位置：</strong>{{ filepath }}</p>
+        </div>
+        <div class="backup-actions">
+            <a href="{{ url_for('download_backup', filename=filepath.split('\\')[-1]) }}" class="btn btn-primary">下载此备份</a>
+            <a href="{{ url_for('backup_list') }}" class="btn btn-gray">查看所有备份</a>
+            <a href="{{ url_for('index') }}" class="btn btn-gray">返回首页</a>
+        </div>
+    </div>
+{% else %}
+    <div class="backup-fail">
+        <div class="backup-icon">✗</div>
+        <div class="backup-msg">备份失败</div>
+        <div class="backup-detail">
+            <p><strong>错误信息：</strong>{{ error }}</p>
+        </div>
+        <div class="backup-actions">
+            <a href="{{ url_for('manual_backup') }}" class="btn btn-primary">重试</a>
+            <a href="{{ url_for('index') }}" class="btn btn-gray">返回首页</a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}备份列表 - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">备份列表</h2>
+    <a href="{{ url_for('manual_backup') }}" class="btn btn-primary">+ 立即备份</a>
+</div>
+
+{% if files %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>文件名</th>
+            <th>大小</th>
+            <th>备份时间</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for f in files %}
+        <tr>
+            <td>{{ f.name }}</td>
+            <td>{{ "%.1f"|format(f.size / 1024) }} KB</td>
+            <td>{{ f.name.split('_')[-1].replace('.xlsx', '') }}</td>
+            <td>
+                <a href="{{ url_for('download_backup', filename=f.name) }}" class="btn-sm btn-info">下载</a>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-tip">暂无备份，点击右上角"立即备份"创建第一份备份。</p>
+{% endif %}
+
+{% endblock %}

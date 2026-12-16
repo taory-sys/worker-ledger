@@ -1,0 +1,81 @@
+﻿{% extends 'base.html' %}
+{% block title %}工记录 - 工地账本{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <h2 class="section-title">工记录</h2>
+    <a href="{{ url_for('add_work_record') }}" class="btn btn-primary">+ 记一笔工</a>
+</div>
+
+<!-- 搜索筛选 -->
+<form method="get" class="filter-bar">
+    <input type="text" name="keyword" value="{{ keyword }}" placeholder="搜索工地/老板/工作内容" class="filter-input">
+    <select name="status" class="filter-input">
+        <option value="">全部状态</option>
+        <option value="unsettled" {% if status_filter == 'unsettled' %}selected{% endif %}>未结算</option>
+        <option value="partial" {% if status_filter == 'partial' %}selected{% endif %}>部分结算</option>
+        <option value="settled" {% if status_filter == 'settled' %}selected{% endif %}>已结清</option>
+    </select>
+    <button type="submit" class="btn btn-sm">筛选</button>
+    <a href="{{ url_for('work_records') }}" class="btn btn-sm btn-gray">重置</a>
+</form>
+
+{% if records %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>工地</th>
+            <th>老板</th>
+            <th>开始日期</th>
+            <th>结束日期</th>
+            <th>天数</th>
+            <th>工作内容</th>
+            <th>结算方式</th>
+            <th>应收</th>
+            <th>已结</th>
+            <th>还欠</th>
+            <th>催款</th>
+            <th>状态</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for r in records %}
+        <tr>
+            <td>{{ r.site_name }}</td>
+            <td>{{ r.boss_name or '-' }}</td>
+            <td>{{ r.start_date }}</td>
+            <td>{{ r.end_date or '-' }}</td>
+            <td>{{ r.work_days }}</td>
+            <td>{{ r.work_content or '-' }}</td>
+            <td>{{ '按天' if r.pay_type == 'daily' else '按工程包' }}</td>
+            <td>¥{{ "%.2f"|format(r.total_amount) }}</td>
+            <td>¥{{ "%.2f"|format(r.settled_amount) }}</td>
+            <td class="text-danger">¥{{ "%.2f"|format(r.total_amount - r.settled_amount) }}</td>
+            <td>{{ r.chase_count }}</td>
+            <td>
+                {% if r.status == 'settled' %}
+                    <span class="badge badge-green">已结清</span>
+                {% elif r.status == 'partial' %}
+                    <span class="badge badge-orange">部分结</span>
+                {% else %}
+                    <span class="badge badge-red">未结算</span>
+                {% endif %}
+            </td>
+            <td class="action-cell">
+                <a href="{{ url_for('view_settlements', rid=r.id) }}" class="btn-sm btn-info" title="结算记录">结算</a>
+                <a href="{{ url_for('view_chases', rid=r.id) }}" class="btn-sm btn-warning" title="催款记录">催款</a>
+                <a href="{{ url_for('edit_work_record', rid=r.id) }}" class="btn-sm btn-gray">编辑</a>
+                <form method="post" action="{{ url_for('delete_work_record', rid=r.id) }}" style="display:inline" onsubmit="return confirm('确认删除这条工记录？关联的结算和催款记录也会删除。')">
+                    <button type="submit" class="btn-sm btn-danger">删除</button>
+                </form>
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-tip">暂无工记录，<a href="{{ url_for('add_work_record') }}">去记第一条</a></p>
+{% endif %}
+
+{% endblock %}
