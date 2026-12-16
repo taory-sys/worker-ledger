@@ -720,18 +720,19 @@ def download_backup(filename):
 
 # ---------- 启动 ----------
 
+# 模块加载时初始化数据库和用户（本地和 PythonAnywhere 都生效）
+init_db()
+_init_user = os.environ.get('INIT_USERNAME', 'admin')
+_init_pass = os.environ.get('INIT_PASSWORD', 'admin123')
+create_default_user(username=_init_user, password=_init_pass)
+
 if __name__ == '__main__':
-    init_db()
-    # 从环境变量读取初始账号密码，没有则用默认值
-    init_user = os.environ.get('INIT_USERNAME', 'admin')
-    init_pass = os.environ.get('INIT_PASSWORD', 'admin123')
-    create_default_user(username=init_user, password=init_pass)
-    # 启动每周自动备份线程
+    # 只在本地直接运行时启动后台线程
     t = threading.Thread(target=weekly_backup_thread, daemon=True)
     t.start()
     print("=" * 50)
     print("  工地账本系统已启动")
     print("  浏览器打开: http://127.0.0.1:5000")
-    print(f"  初始账号: {init_user} / {init_pass}（请登录后修改密码）")
+    print(f"  初始账号: {_init_user} / {_init_pass}（请登录后修改密码）")
     print("=" * 50)
     app.run(debug=False, port=int(os.environ.get('PORT', 5000)))
